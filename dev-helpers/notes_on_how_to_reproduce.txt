@@ -1,0 +1,100 @@
+First, we identified the key development files in the dev-helpers directory:
+dev-helper-initializer.js - Controls how Swagger UI loads
+swagger-config.json - The OpenAPI specification file
+
+The main change was in dev-helper-initializer.js. Originally, it was loading the Petstore demo API:
+const ui = SwaggerUIBundle({
+  url: "https://petstore.swagger.io/v2/swagger.json",  // Original line
+  dom_id: "#swagger-ui",
+  ...
+})
+
+We changed it to load our local config instead:
+const ui = SwaggerUIBundle({
+  url: "./swagger-config.json",  // Changed line
+  dom_id: "#swagger-ui",
+  ...
+})
+
+Next, we updated the swagger-config.json file to include our API's configuration. We added the following key-value pairs to the "paths" section:
+  "paths": {
+    "/zach-test-get": {
+      "get": {
+        "tags": ["Zach's Test Endpoints"],
+        "summary": "Simple GET endpoint (no auth required)",
+        "description": "just a test GET endpoint",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "hope this helps my man"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/zach-test-post": {
+      "post": {
+        "tags": ["Zach's Test Endpoints"],
+        "summary": "Simple POST endpoint (requires bearer auth)",
+        "description": "Example POST endpoint with bearer auth",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "example": "test data"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Data received"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid bearer token"
+          }
+        }
+      }
+    }
+  }
